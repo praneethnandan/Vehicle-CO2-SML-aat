@@ -2,8 +2,9 @@
 
 Statistical Modeling AAT by Navami Vinod Patil and Praneeth Nandan R.
 
-## Run
+Website: https://praneethnandan.github.io/Vehicle-CO2-SML-aat/
 
-    pip install -r requirements.txt
+## Offline analysis
+
+    python -m pip install -r requirements.txt
     python co2_pipeline.py --data CO2_Emissions_Canada.csv
-    streamlit run app.py

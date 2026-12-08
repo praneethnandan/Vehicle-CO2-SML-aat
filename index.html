@@ -267,6 +267,8 @@ $('#demo').addEventListener('click',()=>{seed=7;const mk=['Alpha','Bravo','Carbo
  for(let i=0;i<1000;i++){const e=pick([1.2,1.5,2,2.5,3,3.5,4,5,6.2]),c=Math.max(3,Math.round(e*1.6+(rnd()-.5)*1.6)),f=rnd()<.6?'X':rnd()<.7?'Z':rnd()<.5?'D':'E',v=pick(cl),t=pick(['A6','AS8','AM7','AV7','M6']),m=pick(mk);
   for(let y=0;y<2;y++)ls.push(`${m},M${i},${v},${e},${c},${t},${f},${Math.round(100+25*e+5*c-(f=='D'?25:0)+(f=='E'?30:0)+(v[0]=='P'?10:0)+(rnd()-.5)*20*(1+e/5))}`)}
  run(ls.join('\n'),true)});
+// Load the dataset automatically when it sits beside this page
+fetch('CO2_Emissions_Canada.csv').then(r=>r.ok?r.text():null).then(t=>{if(t)run(t,false)}).catch(()=>{});
 </script>
 </body>
 </html>

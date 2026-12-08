@@ -113,7 +113,8 @@ def eda(df):
 
     order = df.groupby("fuel_type").co2.median().sort_values().index
     plt.figure(figsize=(6, 4))
-    plt.boxplot([df.loc[df.fuel_type == f, "co2"] for f in order], labels=order)
+    plt.boxplot([df.loc[df.fuel_type == f, "co2"] for f in order])
+    plt.xticks(range(1, len(order) + 1), order)
     plt.xlabel("Fuel type"); plt.ylabel("CO2 (g/km)"); plt.title("CO2 by fuel type")
     save_fig("fig02_co2_by_fuel_type.png")
 
