@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vehicle CO₂ Lab</title>
+<meta name="claude:search" content="Browser-based statistics lab for a university project on predicting vehicle CO2 emissions from engine specifications. Upload the Kaggle CO2 Emissions Canada CSV to run regression, diagnostics, bootstrap, ridge, random forest and gradient boosting, compare models and estimate emissions for a vehicle. Also called a CO2 predictor or emissions calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f2f4f3;--card:#fff;--tx:#14201b;--mut:#5d6b64;--ac:#2f7a3d;--ac2:#e0e9e2;--bd:#d7ddd9;--warn:#b4531a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--card:#18201b;--tx:#e8eee9;--mut:#9aa9a0;--ac:#58c46a;--ac2:#1f2d23;--bd:#2c3a31;--warn:#f08a4b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101613;--card:#18201b;--tx:#e8eee9;--mut:#9aa9a0;--ac:#58c46a;--ac2:#1f2d23;--bd:#2c3a31;--warn:#f08a4b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Archivo,system-ui,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.04;font-stretch:80%;font-weight:800;letter-spacing:-.02em;margin:.2em 0 .3em}
+h2{font-size:1.45rem;font-stretch:85%;font-weight:700;margin:0 0 .5em}
+h3{font-size:1rem;margin:1.4em 0 .4em}
+p{max-width:70ch;margin:.5em 0}
+.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:20px;margin:18px 0}
+.drop{border:2px dashed var(--ac);background:var(--ac2);border-radius:10px;padding:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,.btn{font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+button.alt{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+#status{font-weight:600;min-height:1.5em}
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:6px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;color:var(--mut)}
+tr.best td{background:var(--ac2);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.kpi{display:flex;flex-wrap:wrap;gap:22px;margin:8px 0}
+.kpi b{display:block;font-size:1.7rem;line-height:1.1}
+.warn{border-left:4px solid var(--warn);padding:8px 12px;background:var(--ac2);border-radius:4px;font-size:.9rem}
+label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 3px}
+select,input[type=number],textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+#res{font-size:clamp(2.6rem,10vw,4.6rem);font-weight:800;font-stretch:80%;line-height:1}
+textarea{font:12px/1.4 ui-monospace,Consolas,monospace;height:220px}
+svg text{font-family:inherit}
+:root{--bg:#f3f5fb;--card:#fff;--tx:#0e1530;--mut:#5a6483;--ac:#3b5bdb;--ac2:#e7ecff;--bd:#dce1f0;--warn:#e8890c;--btx:#fff;--g1:#2f9e44;--g2:#f59f00;--g3:#e03131;--hf:'Bricolage Grotesque',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f22;--card:#121a35;--tx:#e9eeff;--mut:#97a3c9;--ac:#86a2ff;--ac2:#1a2650;--bd:#27345f;--warn:#ffb13b;--btx:#0a0f22}}
+:root[data-theme="dark"]{--bg:#0a0f22;--card:#121a35;--tx:#e9eeff;--mut:#97a3c9;--ac:#86a2ff;--ac2:#1a2650;--bd:#27345f;--warn:#ffb13b;--btx:#0a0f22}
+html body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+main{max-width:1040px}
+main p{margin:.55em 0;max-width:72ch}
+main .hero{background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(135deg,#0b1233,#22329b);color:#fff;border-radius:28px;padding:34px 28px 64px}
+main .hero h1{font-family:var(--hf);font-size:clamp(2.2rem,7vw,4.1rem);line-height:1;font-weight:800;letter-spacing:-.03em;margin:.3em 0 .35em;max-width:14ch}
+main .hero p{color:#c9d3ff}
+main .up{margin-top:-36px;position:relative}
+main .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:22px;box-shadow:0 14px 30px -22px rgba(20,30,110,.5)}
+main .card h2{font-family:var(--hf);font-size:1.5rem;font-weight:700;margin:0 0 .5em;display:flex;align-items:center;gap:10px}
+main .card h2::before{content:"";width:6px;height:1.1em;border-radius:3px;background:var(--ac)}
+main .card h3{font-family:var(--hf);font-size:1.02rem;font-weight:600;margin:1.3em 0 .4em}
+main .drop{border:2px dashed var(--ac);background:var(--ac2);border-radius:16px}
+main button{background:var(--ac);color:var(--btx);border:0;border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer}
+main button.alt{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+main .kpi>div{background:var(--ac2);border-radius:14px;padding:10px 16px}
+main .kpi b{font-family:var(--hf);color:var(--ac);font-size:2rem;font-weight:700}
+main th{background:var(--ac2);color:var(--mut)}
+main tr:nth-child(even) td{background:rgba(127,130,170,.07)}
+main tr.best td{background:color-mix(in srgb,var(--warn) 22%,transparent);font-weight:700}
+main select,main input[type=number],main textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+main input[type=file]{width:auto;padding:0;border:0;background:none}
+main #res{font-family:var(--hf);font-size:clamp(2.4rem,9vw,4rem);font-weight:800;line-height:1}
+</style>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body>
+<main>
+<header class="hero flex flex-col md:flex-row items-center justify-between gap-6">
+<div>
+<p class="text-sm font-medium">Statistical Modeling AAT · B.M.S College of Engineering</p>
+<h1>How much CO₂ will this engine emit?</h1>
+<p>Load the vehicle emissions data and this page runs the whole project in your browser: regression, assumption checks, bootstrap, regularization, tree models, and a live estimator. Nothing is uploaded anywhere.</p>
+<div class="flex flex-wrap gap-2 mt-4"><span class="rounded-full bg-white/10 px-3 py-1 text-xs">Navami Vinod Patil · 1BF24AI116</span><span class="rounded-full bg-white/10 px-3 py-1 text-xs">Praneeth Nandan R · 1BF24AI136</span></div>
+</div>
+<div id="hg" class="w-full max-w-[280px] text-white" aria-hidden="true"></div>
+</header>
+
+<div class="card up">
+<div class="drop">
+<input id="f" type="file" accept=".csv" aria-label="Choose the CO2 Emissions CSV file">
+<button id="demo" class="alt">Try demo data</button>
+</div>
+<p id="status" role="status">Choose CO2_Emissions_Canada.csv from Kaggle (“CO2 Emissions by Vehicles”).</p>
+<p class="mut">Columns needed: Make, Model, Vehicle Class, Engine Size(L), Cylinders, Transmission, Fuel Type, CO2 Emissions(g/km).</p>
+</div>
+
+<div id="out"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),sleep=()=>new Promise(r=>setTimeout(r,15)),say=t=>$('#status').textContent=t;
+let seed=42;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+const fmt=(x,d=3)=>Number.isFinite(+x)?(+x).toFixed(d):'–';
+const NUM=['eng','cyl'],CATP=['fuel','tr'],CATA=['fuel','tr','cls'];
+const FUEL={X:'Regular petrol',Z:'Premium petrol',D:'Diesel',E:'Ethanol (E85)',N:'Natural gas'};
+const TR={A:'Automatic',AM:'Automated manual',AS:'Automatic, select shift',AV:'CVT',M:'Manual'};
+let ST={};
+
+function parseCSV(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const h=t[i];
+ if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
+ else if(h=='"')q=true;else if(h==','){r.push(c);c=''}
+ else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;r.push(c);R.push(r);r=[];c=''}else c+=h}
+ if(c||r.length){r.push(c);R.push(r)}return R.filter(x=>x.length>2)}
+function toData(R){const h=R[0].map(s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')),ix=k=>h.findIndex(s=>s.startsWith(k));
+ const m={make:ix('make'),model:ix('model'),cls:ix('vehicleclass'),eng:ix('enginesize'),cyl:ix('cylinders'),tr:ix('transmission'),fuel:ix('fueltype'),co2:ix('co2')};
+ const bad=Object.keys(m).filter(k=>m[k]<0);if(bad.length)throw new Error('Missing columns: '+bad.join(', ')+'. Found: '+R[0].join(' | '));
+ const seen=new Set(),out=[];let n0=0;
+ for(const r of R.slice(1)){n0++;const k=r.join('|');if(seen.has(k))continue;seen.add(k);
+  const d={make:r[m.make],model:r[m.model],cls:r[m.cls],eng:+r[m.eng],cyl:+r[m.cyl],fuel:r[m.fuel],tr:((r[m.tr]||'').match(/^[A-Za-z]+/)||['?'])[0].toUpperCase(),co2:+r[m.co2]};
+  d.g=d.make+'|'+d.model;if(Number.isFinite(d.eng)&&Number.isFinite(d.cyl)&&Number.isFinite(d.co2))out.push(d)}
+ return{D:out,n0}}
+
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+ for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];
+  const d=M[i][i]||1e-12;for(let k=i+1;k<n;k++){const f=M[k][i]/d;if(f)for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j]}}
+ const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=M[i][n];for(let j=i+1;j<n;j++)s-=M[i][j]*x[j];x[i]=s/(M[i][i]||1e-12)}return x}
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>+(i==j))]);
+ for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];
+  const d=M[i][i]||1e-12;for(let j=0;j<2*n;j++)M[i][j]/=d;for(let k=0;k<n;k++)if(k!=i){const f=M[k][i];if(f)for(let j=0;j<2*n;j++)M[k][j]-=f*M[i][j]}}
+ return M.map(r=>r.slice(n))}
+function gram(X,y){const p=X[0].length+1,A=Array.from({length:p},()=>new Float64Array(p)),b=new Float64Array(p);
+ for(let i=0;i<X.length;i++){const z=[1,...X[i]];for(let a=0;a<p;a++){b[a]+=z[a]*y[i];for(let c=a;c<p;c++)A[a][c]+=z[a]*z[c]}}
+ for(let a=0;a<p;a++)for(let c=0;c<a;c++)A[a][c]=A[c][a];return{A:A.map(r=>[...r]),b:[...b]}}
+const lin=(g,lam=0)=>solve(g.A.map((r,i)=>r.map((v,j)=>i==j?v+(i>0?lam:1e-9):v)),g.b);
+const lpred=(be,x)=>{let s=be[0];for(let j=0;j<x.length;j++)s+=be[j+1]*x[j];return s};
+const met=(y,p)=>{const n=y.length,m=y.reduce((a,b)=>a+b)/n;let se=0,ae=0,ap=0,st=0;for(let i=0;i<n;i++){const e=y[i]-p[i];se+=e*e;ae+=Math.abs(e);ap+=Math.abs(e/y[i]);st+=(y[i]-m)**2}return{rmse:Math.sqrt(se/n),mae:ae/n,r2:1-se/st,mape:ap/n*100}};
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2)),chi2p=(x,k)=>1-Phi((Math.cbrt(x/k)-(1-2/(9*k)))/Math.sqrt(2/(9*k)));
+const pf=p=>p<.001?'< 0.001':fmt(p,3);
+
+function mkEnc(tr,num,cat,std,drop){const mu={},sd={},lv={};
+ num.forEach(k=>{const a=tr.map(r=>r[k]),m=a.reduce((s,x)=>s+x,0)/a.length;mu[k]=std?m:0;sd[k]=std?(Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/a.length)||1):1});
+ cat.forEach(k=>{const l=[...new Set(tr.map(r=>r[k]))].sort();lv[k]=drop?l.slice(1):l});
+ return{names:[...num,...cat.flatMap(k=>lv[k].map(l=>k+'='+l))],enc:r=>[...num.map(k=>(r[k]-mu[k])/sd[k]),...cat.flatMap(k=>lv[k].map(l=>r[k]===l?1:0))]}}
+function fitLM(tr,num,cat,o={}){const E=mkEnc(tr,num,cat,!!o.std,true),X=tr.map(E.enc),y=tr.map(r=>o.log?Math.log(r.co2):r.co2),be=lin(gram(X,y),o.lam||0);
+ return r=>{const v=lpred(be,E.enc(r));return o.log?Math.exp(v):v}}
+
+function tree(X,ord,y,w,N,maxD,minLeaf,feats){const M=1<<(maxD+1),T={f:new Int16Array(M).fill(-1),t:new Float64Array(M),l:new Int32Array(M),r:new Int32Array(M),v:new Float64Array(M)},nodeOf=new Int32Array(N);
+ let active=[0],nn=1;
+ for(let d=0;d<=maxD;d++){const K=active.length,slot=new Int32Array(M).fill(-1);active.forEach((n,k)=>slot[n]=k);
+  const tw=new Float64Array(K),ts=new Float64Array(K);
+  for(let i=0;i<N;i++)if(w[i]>0){const k=slot[nodeOf[i]];if(k>=0){tw[k]+=w[i];ts[k]+=w[i]*y[i]}}
+  active.forEach((n,k)=>T.v[n]=tw[k]?ts[k]/tw[k]:0);if(d==maxD)break;
+  const bg=new Float64Array(K),bf=new Int16Array(K).fill(-1),bt=new Float64Array(K);
+  for(const f of feats){const lw=new Float64Array(K),ls=new Float64Array(K),pv=new Float64Array(K).fill(-Infinity),o=ord[f],x=X[f];
+   for(let j=0;j<N;j++){const i=o[j];if(!(w[i]>0))continue;const k=slot[nodeOf[i]];if(k<0)continue;const v=x[i];
+    if(v>pv[k]&&lw[k]>=minLeaf&&tw[k]-lw[k]>=minLeaf){const g=ls[k]*ls[k]/lw[k]+(ts[k]-ls[k])**2/(tw[k]-lw[k])-ts[k]*ts[k]/tw[k];if(g>bg[k]+1e-9){bg[k]=g;bf[k]=f;bt[k]=(pv[k]+v)/2}}
+    lw[k]+=w[i];ls[k]+=w[i]*y[i];pv[k]=v}}
+  const next=[];active.forEach((n,k)=>{if(bf[k]>=0){T.f[n]=bf[k];T.t[n]=bt[k];T.l[n]=nn++;T.r[n]=nn++;next.push(T.l[n],T.r[n])}});
+  if(!next.length)break;
+  for(let i=0;i<N;i++){const n=nodeOf[i];if(T.f[n]>=0)nodeOf[i]=X[T.f[n]][i]<=T.t[n]?T.l[n]:T.r[n]}
+  active=next}
+ return T}
+const tp=(T,x)=>{let n=0;while(T.f[n]>=0)n=x[T.f[n]]<=T.t[n]?T.l[n]:T.r[n];return T.v[n]};
+function prepTrees(tr){const E=mkEnc(tr,NUM,CATA,false,false),R=tr.map(E.enc),N=R.length,F=R[0].length,X=Array.from({length:F},(_,f)=>Float64Array.from(R,r=>r[f])),
+ ord=X.map(x=>Uint32Array.from([...x.keys()].sort((a,b)=>x[a]-x[b])));return{E,R,N,F,X,ord,y:Float64Array.from(tr,r=>r.co2)}}
+function fitRF(tr){const{E,N,F,X,ord,y}=prepTrees(tr),trees=[];
+ for(let t=0;t<50;t++){const w=new Float64Array(N);for(let i=0;i<N;i++)w[(rnd()*N)|0]++;
+  const fs=[...Array(F).keys()].sort(()=>rnd()-.5).slice(0,Math.ceil(F*.8));trees.push(tree(X,ord,y,w,N,12,3,fs))}
+ return r=>{const x=E.enc(r);let s=0;for(const T of trees)s+=tp(T,x);return s/trees.length}}
+function fitGB(tr){const{E,R,N,F,X,ord,y}=prepTrees(tr),all=[...Array(F).keys()],mean=y.reduce((a,b)=>a+b)/N,pred=new Float64Array(N).fill(mean),res=new Float64Array(N),trees=[];
+ for(let t=0;t<150;t++){const w=new Float64Array(N);for(let i=0;i<N;i++){res[i]=y[i]-pred[i];w[i]=rnd()<.7?1:0}
+  const T=tree(X,ord,res,w,N,4,5,all);for(let i=0;i<N;i++)pred[i]+=.1*tp(T,R[i]);trees.push(T)}
+ return r=>{const x=E.enc(r);let s=mean;for(const T of trees)s+=.1*tp(T,x);return s}}
+
+function phase1(D){const n=D.length,y=D.map(r=>r.co2);
+ const xs=D.map(r=>[r.eng]),gs=gram(xs,y),bs=lin(gs),ps=xs.map(x=>lpred(bs,x)),ms=met(y,ps),A1=inv(gs.A);
+ const slr={b0:bs[0],b1:bs[1],se:Math.sqrt(ms.rmse**2*n/(n-2)*A1[1][1]),r2:ms.r2,rmse:ms.rmse};
+ const E=mkEnc(D,NUM,CATP,false,true),X=D.map(E.enc),g=gram(X,y),be=lin(g),pr=X.map(x=>lpred(be,x)),res=y.map((v,i)=>v-pr[i]),p=be.length;
+ const mm=met(y,pr),s2=mm.rmse**2*n/(n-p),Ai=inv(g.A),se=be.map((_,i)=>Math.sqrt(s2*Ai[i][i]));
+ const coef=['const',...E.names].map((nm,i)=>({nm,b:be[i],se:se[i],lo:be[i]-1.96*se[i],hi:be[i]+1.96*se[i],p:2*(1-Phi(Math.abs(be[i]/se[i])))}));
+ const adj=1-(1-mm.r2)*(n-1)/(n-p),F=(mm.r2/(p-1))/((1-mm.r2)/(n-p));
+ const e2=res.map(e=>e*e),ge=gram(X,e2),bb=lin(ge),pe=X.map(x=>lpred(bb,x)),m2=e2.reduce((a,b)=>a+b)/n,
+  r2a=1-e2.reduce((s,v,i)=>s+(v-pe[i])**2,0)/e2.reduce((s,v)=>s+(v-m2)**2,0),bpLM=n*r2a,bpP=chi2p(bpLM,p-1);
+ const sk=res.reduce((s,e)=>s+e**3,0)/n/mm.rmse**3,ku=res.reduce((s,e)=>s+e**4,0)/n/mm.rmse**4,jb=n/6*(sk*sk+(ku-3)**2/4);
+ let vif=[];try{const k=p-1,mu=Array.from({length:k},(_,j)=>X.reduce((s,x)=>s+x[j],0)/n),sd=mu.map((m,j)=>Math.sqrt(X.reduce((s,x)=>s+(x[j]-m)**2,0)/n)||1),
+  C=Array.from({length:k},(_,a)=>Array.from({length:k},(_,c)=>X.reduce((s,x)=>s+(x[a]-mu[a])*(x[c]-mu[c]),0)/n/sd[a]/sd[c])),Ci=inv(C);vif=E.names.map((nm,j)=>[nm,Ci[j][j]])}catch(e){}
+ const gi={};D.forEach((r,i)=>(gi[r.g]??=[]).push(i));const keys=Object.keys(gi),G=keys.length,GA=keys.map(()=>new Float64Array(p*p)),GB=keys.map(()=>new Float64Array(p));
+ keys.forEach((k,j)=>gi[k].forEach(i=>{const z=[1,...X[i]];for(let a=0;a<p;a++){GB[j][a]+=z[a]*y[i];for(let c=0;c<p;c++)GA[j][a*p+c]+=z[a]*z[c]}}));
+ const boots=[];for(let t=0;t<300;t++){const A=new Float64Array(p*p),b=new Float64Array(p);
+  for(let q=0;q<G;q++){const j=(rnd()*G)|0,a=GA[j],bj=GB[j];for(let u=0;u<p*p;u++)A[u]+=a[u];for(let u=0;u<p;u++)b[u]+=bj[u]}
+  const Am=[];for(let a=0;a<p;a++){const r=[...A.slice(a*p,a*p+p)];r[a]+=1e-9;Am.push(r)}boots.push(solve(Am,[...b])[1])}
+ boots.sort((a,b)=>a-b);
+ return{slr,coef,mm,adj,F,p,n,bpLM,bpP,sk,ku:ku-3,jb,vif,boots,ci:[boots[7],boots[292]],fit:pr,res,G}}
+
+async function phase2(D){const gs=[...new Set(D.map(r=>r.g))];for(let i=gs.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[gs[i],gs[j]]=[gs[j],gs[i]]}
+ const ts=new Set(gs.slice(0,Math.round(gs.length*.2))),tr=D.filter(r=>!ts.has(r.g)),te=D.filter(r=>ts.has(r.g)),yt=te.map(r=>r.co2),fold=new Map(gs.map((g,i)=>[g,i%5]));
+ const lams=[1,10,100,1000],cv=lams.map(lam=>{let s=0;for(let k=0;k<5;k++){const a=tr.filter(r=>fold.get(r.g)!=k),b=tr.filter(r=>fold.get(r.g)==k);s+=met(b.map(r=>r.co2),b.map(fitLM(a,NUM,CATA,{std:true,lam}))).rmse}return s/5});
+ const lamB=lams[cv.indexOf(Math.min(...cv))];
+ const specs=[['Simple LR',()=>fitLM(tr,['eng'],[])],['MLR',()=>fitLM(tr,NUM,CATP)],['MLR (log target)',()=>fitLM(tr,NUM,CATP,{log:true})],['Ridge',()=>fitLM(tr,NUM,CATA,{std:true,lam:lamB})],['Random Forest',()=>fitRF(tr)],['Gradient Boosting',()=>fitGB(tr)]];
+ const res=[],models={};
+ for(const[nm,fn]of specs){say('Training '+nm+'…');await sleep();const t0=performance.now(),f=fn(),ms=performance.now()-t0;models[nm]=f;res.push({nm,...met(yt,te.map(f)),ms})}
+ const rf=models['Random Forest'],base=met(yt,te.map(rf)).rmse,imp=[['Engine size','eng'],['Cylinders','cyl'],['Fuel type','fuel'],['Transmission','tr'],['Vehicle class','cls']].map(([l,k])=>{let s=0;for(let t=0;t<3;t++){const v=te.map(r=>r[k]);for(let i=v.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[v[i],v[j]]=[v[j],v[i]]}s+=met(yt,te.map((r,i)=>rf({...r,[k]:v[i]}))).rmse-base}return[l,Math.max(0,s/3)]});
+ return{res,models,lamB,lams,cv,imp,nTr:tr.length,nTe:te.length,gTe:ts.size,best:res.reduce((a,b)=>a.rmse<b.rmse?a:b).nm}}
+
+function axes(W,H,xr,yr,xl,yl){const m={l:52,r:12,t:10,b:40},sx=v=>m.l+(v-xr[0])/(xr[1]-xr[0]||1)*(W-m.l-m.r),sy=v=>H-m.b-(v-yr[0])/(yr[1]-yr[0]||1)*(H-m.t-m.b);let s='';
+ for(let i=0;i<=4;i++){const xv=xr[0]+(xr[1]-xr[0])*i/4,yv=yr[0]+(yr[1]-yr[0])*i/4;
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(yv)}" y2="${sy(yv)}" stroke="var(--bd)"/><text x="${m.l-6}" y="${sy(yv)+4}" text-anchor="end">${+yv.toPrecision(3)}</text><text x="${sx(xv)}" y="${H-m.b+16}" text-anchor="middle">${+xv.toPrecision(3)}</text>`}
+ return{sx,sy,s:s+`<text x="${(W+m.l)/2}" y="${H-5}" text-anchor="middle">${xl}</text><text transform="translate(12 ${H/2}) rotate(-90)" text-anchor="middle">${yl}</text>`}}
+const wrap=(W,H,i)=>`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" fill="currentColor" font-size="11" role="img">${i}</svg>`;
+function scatter(xs,ys,xl,yl,line,h0){const W=520,H=290,a=axes(W,H,[Math.min(...xs),Math.max(...xs)],[Math.min(...ys),Math.max(...ys)],xl,yl),st=Math.max(1,Math.floor(xs.length/1500));let s=a.s;
+ for(let i=0;i<xs.length;i+=st)s+=`<circle cx="${a.sx(xs[i])}" cy="${a.sy(ys[i])}" r="2" fill="var(--ac)" opacity=".35"/>`;
+ if(line)s+=`<line x1="${a.sx(line[0][0])}" y1="${a.sy(line[0][1])}" x2="${a.sx(line[1][0])}" y2="${a.sy(line[1][1])}" stroke="var(--warn)" stroke-width="2.5"/>`;
+ if(h0)s+=`<line x1="52" x2="${W-12}" y1="${a.sy(0)}" y2="${a.sy(0)}" stroke="var(--warn)" stroke-width="2"/>`;return wrap(W,H,s)}
+function hist(v,xl,marks=[]){const W=520,H=260,lo=Math.min(...v),hi=Math.max(...v),B=30,c=Array(B).fill(0);v.forEach(x=>c[Math.min(B-1,((x-lo)/(hi-lo||1)*B)|0)]++);
+ const a=axes(W,H,[lo,hi],[0,Math.max(...c)],xl,'Count'),bw=(a.sx(hi)-a.sx(lo))/B;
+ return wrap(W,H,a.s+c.map((k,i)=>`<rect x="${a.sx(lo)+i*bw+1}" y="${a.sy(k)}" width="${bw-2}" height="${a.sy(0)-a.sy(k)}" fill="var(--ac)" opacity=".8"/>`).join('')+marks.map(x=>`<line x1="${a.sx(x)}" x2="${a.sx(x)}" y1="10" y2="${a.sy(0)}" stroke="var(--warn)" stroke-width="2"/>`).join(''))}
+function bars(it,xl){const W=520,rh=28,L=150,H=it.length*rh+30,mx=Math.max(...it.map(i=>i[1]))||1,u=W-L-60;
+ return wrap(W,H,it.map((x,i)=>`<text x="${L-6}" y="${i*rh+18}" text-anchor="end">${x[0]}</text><rect x="${L}" y="${i*rh+5}" width="${u*x[1]/mx}" height="17" fill="${x[2]||'var(--ac)'}" opacity=".85"/><text x="${L+u*x[1]/mx+5}" y="${i*rh+18}">${fmt(x[1],2)}</text>`).join('')+`<text x="${L}" y="${H-6}">${xl}</text>`)}
+function gauge(v){const cx=130,cy=125,r=100,pt=(a,rr=r)=>[cx+rr*Math.cos(Math.PI*(1+a)),cy+rr*Math.sin(Math.PI*(1+a))],arc=(a,b,c)=>`<path d="M${pt(a)} A${r} ${r} 0 0 1 ${pt(b)}" stroke="${c}" stroke-width="16" fill="none"/>`,f=Math.min(1,Math.max(0,(+v||0)/400)),n=pt(f,r-24);
+ return `<svg viewBox="0 0 260 150" width="100%" style="max-width:300px" role="img" aria-label="CO2 gauge from 0 to 400 grams per kilometre">${arc(0,.3,'var(--g1)')}${arc(.3,.5,'var(--g2)')}${arc(.5,1,'var(--g3)')}<line x1="${cx}" y1="${cy}" x2="${n[0]}" y2="${n[1]}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="currentColor"/><text x="22" y="144" font-size="10">0</text><text x="222" y="144" font-size="10">400</text></svg>`}
+const T=(h,rows,best)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr${best===i?' class="best"':''}>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+function render(D,n0,P,Q){const y=D.map(r=>r.co2),n=D.length,eng=D.map(r=>r.eng),mean=y.reduce((a,b)=>a+b)/n,sd=Math.sqrt(y.reduce((s,v)=>s+(v-mean)**2,0)/(n-1)),
+ med=[...y].sort((a,b)=>a-b)[n>>1],fc={};D.forEach(r=>fc[r.fuel]=(fc[r.fuel]||0)+1);
+ const x0=Math.min(...eng),x1=Math.max(...eng),b=Q.res.find(r=>r.nm==Q.best),lv=k=>[...new Set(D.map(r=>r[k]))].sort(),opt=(a,f=x=>x)=>a.map(v=>`<option value="${v}">${f(v)}</option>`).join('');
+ const mlr=Q.res.find(r=>r.nm=='MLR'),sum=[`VEHICLE CO2 LAB - RESULTS SUMMARY`,`Rows read ${n0}; duplicates removed ${n0-n}; rows used ${n}; vehicle models ${P.G}`,
+  `SLR: intercept ${fmt(P.slr.b0)}, slope ${fmt(P.slr.b1)} (SE ${fmt(P.slr.se)}), R2 ${fmt(P.slr.r2,4)}, RMSE ${fmt(P.slr.rmse)}`,
+  `MLR (full data): R2 ${fmt(P.mm.r2,4)}, adj R2 ${fmt(P.adj,4)}, F ${fmt(P.F,1)}, RMSE ${fmt(P.mm.rmse)}`,...P.coef.map(c=>`  ${c.nm}: ${fmt(c.b)} (SE ${fmt(c.se)}, 95% CI ${fmt(c.lo)} to ${fmt(c.hi)}, p ${pf(c.p)})`),
+  `Breusch-Pagan LM ${fmt(P.bpLM,2)} (p ${pf(P.bpP)}); residual skew ${fmt(P.sk)}, excess kurtosis ${fmt(P.ku)}; Jarque-Bera ${fmt(P.jb,1)}; max VIF ${fmt(Math.max(...P.vif.map(v=>v[1])),2)}`,
+  `Cluster bootstrap 95% CI for engine size: ${fmt(P.ci[0])} to ${fmt(P.ci[1])}`,`Split: ${Q.nTr} train rows / ${Q.nTe} test rows (${Q.gTe} unseen vehicle models). Ridge lambda ${Q.lamB}`,
+  ...Q.res.map(r=>`${r.nm}: test RMSE ${fmt(r.rmse)}, MAE ${fmt(r.mae)}, R2 ${fmt(r.r2,4)}, MAPE ${fmt(r.mape,2)}%`),`Best model: ${Q.best}`].join('\n');
+ $('#out').innerHTML=`
+<div class="card"><h2>1. Data and exploration</h2>
+<div class="kpi"><div><b>${n}</b>vehicles used</div><div><b>${n0-n}</b>duplicates removed</div><div><b>${P.G}</b>vehicle models</div><div><b>${fmt(mean,1)}</b>mean CO₂ g/km</div></div>
+<p class="mut">Mean ${fmt(mean,1)}, median ${fmt(med,1)}, SD ${fmt(sd,1)}, range ${Math.min(...y)} to ${Math.max(...y)} g/km. Fuel types: ${Object.entries(fc).map(([k,v])=>`${k} ${v}`).join(', ')}.</p>
+<div class="grid"><div><h3>CO₂ distribution</h3>${hist(y,'CO₂ (g/km)')}</div><div><h3>Engine size vs CO₂, with the simple regression line</h3>${scatter(eng,y,'Engine size (L)','CO₂ (g/km)',[[x0,P.slr.b0+P.slr.b1*x0],[x1,P.slr.b0+P.slr.b1*x1]])}</div></div></div>
+<div class="card"><h2>2. Phase 1: regression and assumption checks</h2>
+<p><b>Simple regression.</b> Each extra litre of engine size adds <b>${fmt(P.slr.b1,1)} g/km</b> (SE ${fmt(P.slr.se,2)}); engine size alone explains ${fmt(P.slr.r2*100,1)}% of the variation (RMSE ${fmt(P.slr.rmse,1)} g/km).</p>
+<p><b>Multiple regression</b> (engine size, cylinders, fuel type, transmission): R² ${fmt(P.mm.r2,4)}, adjusted R² ${fmt(P.adj,4)}, F = ${fmt(P.F,1)}, RMSE ${fmt(P.mm.rmse,1)} g/km. Dummy terms compare against the first level in alphabetical order.</p>
+${T(['Term','Coefficient','Std. error','95% CI','p-value'],P.coef.map(c=>[c.nm,fmt(c.b,2),fmt(c.se,2),`${fmt(c.lo,2)} to ${fmt(c.hi,2)}`,pf(c.p)]))}
+<h3>Assumption tests on the multiple regression</h3>
+${T(['Assumption','Test','Result','Reading'],[['Homoscedasticity','Breusch–Pagan',`LM ${fmt(P.bpLM,1)}, p ${pf(P.bpP)}`,P.bpP<.05?'Violated: use robust errors or a log target':'Not rejected'],['Normality','Jarque–Bera',`JB ${fmt(P.jb,0)}, skew ${fmt(P.sk,2)}, kurtosis ${fmt(P.ku,2)}`,Math.exp(-P.jb/2)<.05?'Residuals not normal; judge by the plot too':'Not rejected'],['Multicollinearity','Max VIF',fmt(Math.max(...P.vif.map(v=>v[1])),2),Math.max(...P.vif.map(v=>v[1]))>10?'Severe: use Ridge or drop a variable':Math.max(...P.vif.map(v=>v[1]))>5?'Moderate':'Acceptable'],['Independence','Design','Rows of one vehicle model are related','Handled by grouped split and cluster bootstrap']])}
+<div class="grid"><div><h3>Residuals vs fitted (linearity, spread)</h3>${scatter(P.fit,P.res,'Fitted CO₂ (g/km)','Residual',null,true)}</div>
+<div><h3>Cluster bootstrap of the engine-size effect</h3>${hist(P.boots,'g/km per litre',[P.ci[0],P.ci[1],P.coef[1].b])}</div></div>
+<p>Bootstrap 95% interval (resampling whole vehicle models, 300 draws): <b>${fmt(P.ci[0],2)} to ${fmt(P.ci[1],2)}</b>, against the formula interval ${fmt(P.coef[1].lo,2)} to ${fmt(P.coef[1].hi,2)}. A wider bootstrap interval means the formula was too optimistic because rows are not independent.</p></div>
+<div class="card"><h2>3. Phase 2: model comparison on unseen vehicle models</h2>
+<p>Training uses ${Q.nTr} rows; the test set has ${Q.nTe} rows from ${Q.gTe} vehicle models the models never saw. Ridge’s penalty (λ = ${Q.lamB}) was chosen by grouped 5-fold cross-validation (CV RMSE by λ: ${Q.lams.map((l,i)=>`${l}: ${fmt(Q.cv[i],2)}`).join(', ')}).</p>
+${T(['Model','Test RMSE','MAE','R²','MAPE %','Train ms'],Q.res.map(r=>[r.nm,fmt(r.rmse,2),fmt(r.mae,2),fmt(r.r2,4),fmt(r.mape,2),Math.round(r.ms)]),Q.res.findIndex(r=>r.nm==Q.best))}
+<div class="grid"><div><h3>Test RMSE (lower is better)</h3>${bars(Q.res.map(r=>[r.nm,r.rmse,r.nm==Q.best?'var(--warn)':null]),'g/km')}</div>
+<div><h3>Which specifications matter (Random Forest)</h3>${bars(Q.imp,'RMSE increase when shuffled (g/km)')}</div></div>
+<p><b>Best model: ${Q.best}</b> with test RMSE ${fmt(b.rmse,2)} g/km and R² ${fmt(b.r2,3)}. Compared with the multiple regression (RMSE ${fmt(mlr.rmse,2)}), that is ${fmt((1-b.rmse/mlr.rmse)*100,1)}% ${b.rmse<mlr.rmse?'lower':'higher'} error.</p>
+<p class="warn">This page uses fixed, untuned settings for the forest and boosting models and has no LASSO. For the tuned comparison, cross-validated paired tests and the full set of report tables, run co2_pipeline.py.</p></div>
+<div class="card"><h2>4. Estimate a vehicle’s CO₂</h2><div class="grid"><div id="pf">
+<label>Engine size (L)</label><input id="p_eng" type="number" min="${x0}" max="${x1}" step="0.1" value="2.0">
+<label>Cylinders</label><select id="p_cyl">${opt(lv('cyl').map(Number).sort((a,b)=>a-b))}</select>
+<label>Fuel type</label><select id="p_fuel">${opt(lv('fuel'),k=>`${k} – ${FUEL[k]||k}`)}</select>
+<label>Transmission</label><select id="p_tr">${opt(lv('tr'),k=>`${k} – ${TR[k]||k}`)}</select>
+<label>Vehicle class</label><select id="p_cls">${opt(lv('cls'))}</select></div>
+<div><p class="mut">Predicted CO₂ with ${Q.best}</p><div id="gauge" class="flex justify-center"></div><div id="res" class="text-center">–</div><p id="rng" class="mut"></p></div></div></div>
+<div class="card"><h2>5. Why this matters for SDG 13</h2><p>Road transport is a major source of greenhouse gases. A model that estimates emissions from specifications alone lets designers, fleet buyers and regulators compare options before lab testing, which supports climate-aware planning (target 13.2) and lower-carbon purchasing choices (SDG 12).</p></div>
+<div class="card"><h2>Numbers for your report</h2><p class="mut">Select all and copy into your notes, then fill the report placeholders.</p><textarea id="sum" readonly aria-label="Results summary">${sum}</textarea></div>`;
+ const upd=()=>{const r={eng:+$('#p_eng').value,cyl:+$('#p_cyl').value,fuel:$('#p_fuel').value,tr:$('#p_tr').value,cls:$('#p_cls').value},v=Q.models[Q.best](r);
+  $('#res').textContent=Number.isFinite(v)?Math.round(v)+' g/km':'–';$('#gauge').innerHTML=gauge(v);$('#rng').textContent=`Gauge: green under 120 g/km, amber to 200, red above. Typical error on unseen vehicle models: about ±${fmt(b.rmse,0)} g/km. Outside the engine sizes in your data (${x0} to ${x1} L) the estimate is unreliable.`};
+ document.querySelectorAll('#pf select,#pf input').forEach(e=>e.addEventListener('input',upd));upd()}
+
+async function run(text,demo){try{say('Reading and cleaning data…');await sleep();const{D,n0}=toData(parseCSV(text));if(D.length<200)throw new Error('Only '+D.length+' usable rows; need the full dataset.');
+ seed=42;say('Phase 1: regression, diagnostics, bootstrap…');await sleep();const P=phase1(D);const Q=await phase2(D);render(D,n0,P,Q);
+ say(demo?'Done. This is synthetic demo data, so the numbers are for trying the site only, not for your report.':'Done. Scroll down for results.');$('#out').scrollIntoView({behavior:'smooth'})}catch(e){say('Error: '+e.message);console.error(e)}}
+$('#hg').innerHTML=gauge(150);
+$('#f').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>run(r.result,false);r.readAsText(f)});
+$('#demo').addEventListener('click',()=>{seed=7;const mk=['Alpha','Bravo','Carbo','Delta','Echo','Foxtrot'],cl=['COMPACT','SUV - SMALL','MID-SIZE','PICKUP TRUCK - STANDARD','TWO-SEATER'],ls=['Make,Model,Vehicle Class,Engine Size(L),Cylinders,Transmission,Fuel Type,CO2 Emissions(g/km)'],pick=a=>a[(rnd()*a.length)|0];
+ for(let i=0;i<1000;i++){const e=pick([1.2,1.5,2,2.5,3,3.5,4,5,6.2]),c=Math.max(3,Math.round(e*1.6+(rnd()-.5)*1.6)),f=rnd()<.6?'X':rnd()<.7?'Z':rnd()<.5?'D':'E',v=pick(cl),t=pick(['A6','AS8','AM7','AV7','M6']),m=pick(mk);
+  for(let y=0;y<2;y++)ls.push(`${m},M${i},${v},${e},${c},${t},${f},${Math.round(100+25*e+5*c-(f=='D'?25:0)+(f=='E'?30:0)+(v[0]=='P'?10:0)+(rnd()-.5)*20*(1+e/5))}`)}
+ run(ls.join('\n'),true)});
+</script>
+</body>
+</html>
